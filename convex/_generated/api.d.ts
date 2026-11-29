@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as http from "../http.js";
 import type * as sensors from "../sensors.js";
 import type * as shema from "../shema.js";
 
@@ -18,6 +19,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  http: typeof http;
   sensors: typeof sensors;
   shema: typeof shema;
 }>;

@@ -1,6 +1,10 @@
+
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
 
+// =====================================
+// 1. MENGAMBIL DATA SENSOR TERBARU
+// =====================================
 export const getLatest = query({
   args: {},
 
@@ -12,6 +16,9 @@ export const getLatest = query({
   },
 });
 
+// =====================================
+// 2. MENGAMBIL RIWAYAT DATA SENSOR
+// =====================================
 export const getHistory = query({
   args: {
     limit: v.optional(v.number()),
@@ -27,6 +34,9 @@ export const getHistory = query({
   },
 });
 
+// =====================================
+// 3. MENAMBAHKAN DATA SENSOR
+// =====================================
 export const addReading = mutation({
   args: {
     plant: v.string(),
@@ -52,6 +62,9 @@ export const addReading = mutation({
   },
 });
 
+// =====================================
+// 4. MENGHAPUS SATU DATA SENSOR
+// =====================================
 export const deleteReading = mutation({
   args: {
     id: v.id("sensorReadings"),
@@ -66,6 +79,9 @@ export const deleteReading = mutation({
   },
 });
 
+// =====================================
+// 5. MENGHAPUS BEBERAPA DATA SENSOR
+// =====================================
 export const deleteReadings = mutation({
   args: {
     ids: v.array(v.id("sensorReadings")),
