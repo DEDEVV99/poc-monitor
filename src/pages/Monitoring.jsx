@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import TestSensor from "../components/TestSensor";
@@ -134,10 +134,31 @@ function Icon({ name, size = 24 }) {
 
 function Monitoring() {
   const [selectedHistory, setSelectedHistory] = useState([]);
+// Memperbarui waktu setiap 3 detik
+const [currentTime, setCurrentTime] = useState(Date.now());
 
+useEffect(() => {
+  const timer = setInterval(() => {
+    setCurrentTime(Date.now());
+  }, 3000);
+
+  return () => clearInterval(timer);
+}, []);
   // DATA SENSOR TERBARU
   const latestData = useQuery(api.sensors.getLatest);
+// STATUS KONEKSI ESP8266
+const batasOffline = 30000;
 
+const deviceOnline =
+  latestData !== undefined &&
+  latestData !== null &&
+  currentTime - latestData.timestamp <= batasOffline;
+
+const lastDataAge = latestData
+  ? Math.max(0, Math.floor(
+      (currentTime - latestData.timestamp) / 1000
+    ))
+  : null;
   // RIWAYAT PEMANTAUAN
   const history = useQuery(api.sensors.getHistory, {
     limit: 20,
@@ -476,30 +497,54 @@ function Monitoring() {
         )}
       </div>
 
-      {/* STATUS PERANGKAT */}
-      {latestData && (
-        <div className="device-status-card">
-          <div className="device-status-info">
-            <span className="online-dot"></span>
 
-            <div>
-              <p className="page-label">
-                STATUS PERANGKAT
-              </p>
+{/* STATUS PERANGKAT */}
+{latestData && (
+  <div className="device-status-card">
 
-              <h3>
-                {latestData.deviceId}
-              </h3>
-            </div>
-          </div>
+    <div className="device-status-info">
 
-          <span className="device-status-text">
-            {latestData.status === "online"
-              ? "Terhubung"
-              : latestData.status}
-          </span>
-        </div>
-      )}
+      <span
+        className="online-dot"
+        style={{
+          backgroundColor: deviceOnline ? "#16a34a" : "#dc2626",
+          boxShadow: deviceOnline
+            ? "0 0 8px rgba(22,163,74,0.5)"
+            : "0 0 8px rgba(220,38,38,0.4)"
+        }}
+      ></span>
+
+      <div>
+        <p className="page-label">
+          STATUS PERANGKAT
+        </p>
+
+        <h3>
+          {latestData.deviceId}
+        </h3>
+
+        <small>
+          {deviceOnline
+            ? "Data terakhir diterima " + lastDataAge + " detik lalu"
+            : "Tidak ada data baru selama lebih dari 30 detik"}
+        </small>
+      </div>
+
+    </div>
+
+    <span
+      className="device-status-text"
+      style={{
+        color: deviceOnline ? "#16a34a" : "#dc2626",
+        fontWeight: "bold"
+      }}
+    >
+      {deviceOnline ? "ONLINE" : "OFFLINE"}
+    </span>
+
+  </div>
+)}
+
 
       {/* INFORMASI PARAMETER */}
       {latestData && (
